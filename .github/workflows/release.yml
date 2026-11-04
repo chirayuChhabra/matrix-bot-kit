@@ -10,7 +10,7 @@ on:
       - 'v[0-9]*'
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 jobs:
@@ -146,6 +146,8 @@ jobs:
 
       - name: Sync versions
         run: cd js && bun run prepublishOnly
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Publish platform packages
         run: |
@@ -172,3 +174,4 @@ jobs:
           npm publish --access public --provenance $TAG_ARG
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

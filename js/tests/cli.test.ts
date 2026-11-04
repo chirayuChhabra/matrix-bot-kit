@@ -9,7 +9,8 @@ import {
 	getEnvExample,
 	getIndexTs,
 	getLoggerMiddlewareTs,
-	getModuleTs,
+	getModuleIndexTs,
+	getModuleHandlerTs,
 	getPackageJson,
 	getReadme,
 	getTsConfig,
@@ -41,8 +42,12 @@ describe("CLI Tests", () => {
 			expect(getLoggerMiddlewareTs()).toMatchSnapshot();
 		});
 
-		test("getModuleTs", () => {
-			expect(getModuleTs("example")).toMatchSnapshot();
+		test("getModuleIndexTs", () => {
+			expect(getModuleIndexTs("example")).toMatchSnapshot();
+		});
+
+		test("getModuleHandlerTs", () => {
+			expect(getModuleHandlerTs("example")).toMatchSnapshot();
 		});
 
 		test("getIndexTs", () => {

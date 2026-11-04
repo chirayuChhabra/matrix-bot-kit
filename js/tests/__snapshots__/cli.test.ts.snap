@@ -41,7 +41,7 @@ exports[`CLI Tests Template Generation Snapshots getTsConfig 1`] = `
 
 exports[`CLI Tests Template Generation Snapshots getBotTs 1`] = `
 "import { MatrixBot } from "matrix-bot-kit";
-import { exampleModule } from "./modules/example.js";
+import { exampleModule } from "./modules/example/index.js";
 
 const maintenancePassword = Bun.env.MAINTENANCE_PASSWORD;
 if (!maintenancePassword) {
@@ -75,20 +75,28 @@ export const loggerMiddleware = async (ctx: Context, next: Next) => {
 "
 `;
 
-exports[`CLI Tests Template Generation Snapshots getModuleTs 1`] = `
+exports[`CLI Tests Template Generation Snapshots getModuleIndexTs 1`] = `
 "import { type MatrixBot } from "matrix-bot-kit";
+import { handleExampleCommand } from "./handler.js";
 
 export function exampleModule(bot: MatrixBot) {
 	// Commands are attached directly to the bot
-	bot.command("!example", async (ctx) => {
-		await ctx.reply.text("Hello from example module!");
-	});
+	bot.command("!example", handleExampleCommand);
 
 	// Background tasks use our new clean schedule options
 	bot.on.schedule({ everyDay: 1 }, async (event) => {
 		// This runs automatically once every day!
 		// console.log("Scheduled task ran!", event);
 	});
+}
+"
+`;
+
+exports[`CLI Tests Template Generation Snapshots getModuleHandlerTs 1`] = `
+"import type { Context } from "matrix-bot-kit";
+
+export async function handleExampleCommand(ctx: Context) {
+	await ctx.reply.text("Hello from example module!");
 }
 "
 `;

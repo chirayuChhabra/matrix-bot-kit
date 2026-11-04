@@ -39,7 +39,7 @@ export function getTsConfig(): string {
 
 export function getBotTs(): string {
 	return `import { MatrixBot } from "matrix-bot-kit";
-import { exampleModule } from "./modules/example.js";
+import { exampleModule } from "./modules/example/index.js";
 
 const maintenancePassword = Bun.env.MAINTENANCE_PASSWORD;
 if (!maintenancePassword) {
@@ -73,20 +73,30 @@ export const loggerMiddleware = async (ctx: Context, next: Next) => {
 `;
 }
 
-export function getModuleTs(moduleName: string): string {
+export function getModuleIndexTs(moduleName: string): string {
+	const capitalized = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
 	return `import { type MatrixBot } from "matrix-bot-kit";
+import { handle${capitalized}Command } from "./handler.js";
 
 export function ${moduleName}Module(bot: MatrixBot) {
 	// Commands are attached directly to the bot
-	bot.command("!${moduleName}", async (ctx) => {
-		await ctx.reply.text("Hello from ${moduleName} module!");
-	});
+	bot.command("!${moduleName}", handle${capitalized}Command);
 
 	// Background tasks use our new clean schedule options
 	bot.on.schedule({ everyDay: 1 }, async (event) => {
 		// This runs automatically once every day!
 		// console.log("Scheduled task ran!", event);
 	});
+}
+`;
+}
+
+export function getModuleHandlerTs(moduleName: string): string {
+	const capitalized = moduleName.charAt(0).toUpperCase() + moduleName.slice(1);
+	return `import type { Context } from "matrix-bot-kit";
+
+export async function handle${capitalized}Command(ctx: Context) {
+	await ctx.reply.text("Hello from ${moduleName} module!");
 }
 `;
 }

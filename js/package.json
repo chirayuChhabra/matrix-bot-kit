@@ -27,8 +27,8 @@
   },
   "main": "./dist/index.cjs",
   "bin": {
-    "mb": "./dist/cli.js",
-    "matrix-bot": "./dist/cli.js"
+    "mb": "dist/cli.js",
+    "matrix-bot": "dist/cli.js"
   },
   "types": "./dist/index.d.ts",
   "files": [

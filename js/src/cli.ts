@@ -24,7 +24,8 @@ import {
 	getPackageJson,
 	getReadme,
 	getTsConfig,
-	getModuleTs,
+	getModuleIndexTs,
+	getModuleHandlerTs,
 } from "./cli/templates.js";
 
 async function fileExists(path: string) {
@@ -155,7 +156,9 @@ async function handleInit(args: string[]) {
 		await safeWriteFile(join(targetDir, "src", "index.ts"), getIndexTs(botName));
 		await safeWriteFile(join(targetDir, "src", "bot.ts"), getBotTs());
 		await safeWriteFile(join(targetDir, "src", "middlewares", "logger.ts"), getLoggerMiddlewareTs());
-		await safeWriteFile(join(targetDir, "src", "modules", "example.ts"), getModuleTs("example"));
+		await mkdir(join(targetDir, "src", "modules", "example"), { recursive: true });
+		await safeWriteFile(join(targetDir, "src", "modules", "example", "index.ts"), getModuleIndexTs("example"));
+		await safeWriteFile(join(targetDir, "src", "modules", "example", "handler.ts"), getModuleHandlerTs("example"));
 
 		if (wantsDocker) {
 			await safeWriteFile(join(targetDir, "Dockerfile"), getDockerfile());
@@ -227,23 +230,24 @@ async function handleGenerateModule(args: string[]) {
 	const s = spinner();
 	s.start(`Generating module ${moduleName}...`);
 
-	const modulePath = join(process.cwd(), "src", "modules", `${moduleName}.ts`);
-	if (await fileExists(modulePath)) {
+	const moduleDir = join(process.cwd(), "src", "modules", moduleName);
+	if (await fileExists(moduleDir)) {
 		s.stop("Failed");
-		cancel(`Module ${moduleName} already exists at src/modules/${moduleName}.ts`);
+		cancel(`Module directory ${moduleName} already exists at src/modules/${moduleName}`);
 		process.exit(1);
 	}
 
 	try {
-		await mkdir(join(process.cwd(), "src", "modules"), { recursive: true });
-		await writeFile(modulePath, getModuleTs(moduleName));
+		await mkdir(moduleDir, { recursive: true });
+		await writeFile(join(moduleDir, "index.ts"), getModuleIndexTs(moduleName));
+		await writeFile(join(moduleDir, "handler.ts"), getModuleHandlerTs(moduleName));
 
 		// Inject into bot.ts
 		const botTsPath = join(process.cwd(), "src", "bot.ts");
 		if (await fileExists(botTsPath)) {
 			let botTsContent = await readFile(botTsPath, "utf-8");
 			
-			const importStatement = `import { ${moduleName}Module } from "./modules/${moduleName}.js";\n`;
+			const importStatement = `import { ${moduleName}Module } from "./modules/${moduleName}/index.js";\n`;
 			if (!botTsContent.includes(importStatement.trim())) {
 				const lastImportIndex = botTsContent.lastIndexOf("import ");
 				if (lastImportIndex !== -1) {
